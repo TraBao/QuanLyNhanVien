@@ -1,0 +1,204 @@
+<div class="leave-container">
+    <div class="page-header">
+        <div class="header-content">
+            <div class="title-section">
+                <h2>Quản lý Nghỉ phép</h2>
+                <span class="subtitle">Theo dõi và phê duyệt đơn xin nghỉ nhân sự</span>
+            </div>
+            
+            <button mat-flat-button color="primary" class="btn-create" (click)="showForm = !showForm" *ngIf="!showForm">
+                <mat-icon>add_circle_outline</mat-icon> Tạo đơn xin nghỉ
+            </button>
+        </div>
+    </div>
+    <div class="form-wrapper" *ngIf="showForm">
+        <mat-card class="form-card">
+            <div class="card-header">
+                <div class="header-icon">
+                    <mat-icon>edit_calendar</mat-icon>
+                </div>
+                <div>
+                    <h3>Soạn đơn xin nghỉ phép</h3>
+                    <p class="card-desc">Vui lòng chọn loại nghỉ và điền lý do chi tiết</p>
+                </div>
+            </div>
+            <mat-card-content>
+                <form [formGroup]="leaveForm" (ngSubmit)="onSubmitRequest()">
+                    <div class="form-row">
+                        <mat-form-field appearance="outline" class="soft-input">
+                            <mat-label>Loại nghỉ phép</mat-label>
+                            <mat-select formControlName="leaveType">
+                                <mat-option value="Annual">Phép năm (Có lương)</mat-option>
+                                <mat-option value="Sick">Nghỉ ốm (Hưởng BHXH)</mat-option>
+                                <mat-option value="Unpaid">Nghỉ không lương</mat-option>
+                                <mat-option value="Marriage">Nghỉ việc riêng (Hiếu hỉ)</mat-option>
+                            </mat-select>
+                        </mat-form-field>
+                    </div>
+                    <div class="form-row">
+                        <mat-form-field appearance="outline" class="soft-input">
+                            <mat-label>Từ ngày</mat-label>
+                            <input matInput [matDatepicker]="startPicker" formControlName="startDate">
+                            <mat-datepicker-toggle matSuffix [for]="startPicker"></mat-datepicker-toggle>
+                            <mat-datepicker #startPicker></mat-datepicker>
+                        </mat-form-field>
+                        <mat-form-field appearance="outline" class="soft-input">
+                            <mat-label>Đến ngày</mat-label>
+                            <input matInput [matDatepicker]="endPicker" formControlName="endDate">
+                            <mat-datepicker-toggle matSuffix [for]="endPicker"></mat-datepicker-toggle>
+                            <mat-datepicker #endPicker></mat-datepicker>
+                        </mat-form-field>
+                    </div>
+                    <div *ngIf="leaveForm.errors?.['dateInvalid'] && (leaveForm.touched || leaveForm.dirty)" 
+                        class="error-message">
+                        <mat-icon>error_outline</mat-icon>
+                        <span>Ngày kết thúc phải lớn hơn hoặc bằng ngày bắt đầu!</span>
+                    </div>
+                    <mat-form-field appearance="outline" class="full-width soft-input">
+                        <mat-label>Lý do nghỉ</mat-label>
+                        <textarea matInput formControlName="reason" rows="4" placeholder="Nhập lý do chi tiết..."></textarea>
+                        <mat-error *ngIf="leaveForm.get('reason')?.hasError('minlength')">
+                            Lý do phải có ít nhất 2 ký tự!
+                        </mat-error>
+                    </mat-form-field>
+                    <div class="form-actions">
+                        <button mat-stroked-button type="button" (click)="showForm = false" class="btn-cancel">Hủy bỏ</button>
+                        <button mat-flat-button color="primary" type="submit" [disabled]="leaveForm.invalid" class="btn-submit">
+                            <mat-icon>send</mat-icon> Gửi đơn
+                        </button>
+                    </div>
+                </form>
+            </mat-card-content>
+        </mat-card>
+    </div>
+    <mat-card class="list-card">
+        <mat-tab-group animationDuration="300ms" mat-stretch-tabs="false" mat-align-tabs="start">
+            <mat-tab>
+                <ng-template mat-tab-label>
+                    <mat-icon class="tab-icon">person</mat-icon> Đơn của tôi
+                </ng-template>
+                <div class="table-responsive">
+                    <table mat-table [dataSource]="myLeavesSource" class="leave-table">
+                        <ng-container matColumnDef="startDate">
+                            <th mat-header-cell *matHeaderCellDef> Thời gian </th>
+                            <td mat-cell *matCellDef="let row"> 
+                                <div class="date-range">
+                                    <span class="date-start">{{row.startDate | date:'dd/MM'}}</span>
+                                    <mat-icon class="arrow-icon">arrow_right_alt</mat-icon>
+                                    <span class="date-end">{{row.endDate | date:'dd/MM/yyyy'}}</span>
+                                    <span class="total-days-tag">({{row.totalDays}}n)</span>
+                                </div>
+                            </td>
+                        </ng-container>
+                        <ng-container matColumnDef="leaveType">
+                            <th mat-header-cell *matHeaderCellDef> Loại nghỉ </th>
+                            <td mat-cell *matCellDef="let row">
+                                <span class="type-text">{{ getLeaveTypeLabel(row.leaveType) }}</span>
+                            </td>
+                        </ng-container>
+                        <ng-container matColumnDef="reason">
+                            <th mat-header-cell *matHeaderCellDef> Lý do </th>
+                            <td mat-cell *matCellDef="let row" class="reason-cell"> {{row.reason}} </td>
+                        </ng-container>
+                        <ng-container matColumnDef="status">
+                            <th mat-header-cell *matHeaderCellDef> Trạng thái </th>
+                            <td mat-cell *matCellDef="let row">
+                                <span class="status-badge" [ngClass]="getStatusClass(row.status)">
+                                    {{ getStatusLabel(row.status) }}
+                                </span>
+                            </td>
+                        </ng-container>
+                        <ng-container matColumnDef="actions">
+                            <th mat-header-cell *matHeaderCellDef class="text-right"> </th>
+                            <td mat-cell *matCellDef="let row" class="text-right">
+                                <button mat-icon-button color="warn"
+                                        *ngIf="row.status === 'Pending' || row.status === 'Approved'"
+                                        (click)="cancelRequest(row.id, row.status)"
+                                        [matTooltip]="row.status === 'Approved' ? 'Hủy lịch nghỉ (Để đi làm)' : 'Rút đơn'">
+                                    <mat-icon>{{ row.status === 'Approved' ? 'event_busy' : 'delete_outline' }}</mat-icon>
+                                </button>
+                                <span *ngIf="row.status === 'Cancelled'" style="font-size: 12px; color: #9ca3af;">Đã hủy</span>
+                            </td>
+                        </ng-container>
+                        <tr mat-header-row *matHeaderRowDef="myDisplayedColumns"></tr>
+                        <tr mat-row *matRowDef="let row; columns: myDisplayedColumns;"></tr>
+                        
+                        <tr class="mat-row" *matNoDataRow>
+                            <td class="mat-cell no-data-cell" [attr.colspan]="myDisplayedColumns.length">
+                                <mat-icon>event_busy</mat-icon>
+                                <span>Bạn chưa có đơn nghỉ phép nào.</span>
+                            </td>
+                        </tr>
+                    </table>
+                    <mat-paginator #paginatorMy [pageSizeOptions]="[5, 10]" showFirstLastButtons></mat-paginator>
+                </div>
+            </mat-tab>
+            <mat-tab *ngIf="canApproveLeaves">
+                <ng-template mat-tab-label>
+                    <mat-icon class="tab-icon">how_to_reg</mat-icon> Phê duyệt Đơn
+                </ng-template>
+                <div class="table-responsive">
+                    <table mat-table [dataSource]="allLeavesSource" class="leave-table">
+                        <ng-container matColumnDef="fullName">
+                            <th mat-header-cell *matHeaderCellDef> Nhân viên </th>
+                            <td mat-cell *matCellDef="let row">
+                                <div class="user-info">
+                                    <div class="avatar-circle">{{ row.fullName?.charAt(0) || '?' }}</div>
+                                    <span class="user-name">{{ row.fullName }}</span>
+                                </div>
+                            </td>
+                        </ng-container>
+                        <ng-container matColumnDef="startDate">
+                            <th mat-header-cell *matHeaderCellDef> Thời gian </th>
+                            <td mat-cell *matCellDef="let row">
+                                <div class="date-range compact">
+                                    <span>{{row.startDate | date:'dd/MM'}}</span>
+                                    <mat-icon>arrow_right_alt</mat-icon>
+                                    <span>{{row.endDate | date:'dd/MM'}}</span>
+                                    <small>({{row.totalDays}} ngày)</small>
+                                </div>
+                            </td>
+                        </ng-container>
+                        <ng-container matColumnDef="leaveType">
+                            <th mat-header-cell *matHeaderCellDef> Loại </th>
+                            <td mat-cell *matCellDef="let row"> {{ getLeaveTypeLabel(row.leaveType) }} </td>
+                        </ng-container>
+                        <ng-container matColumnDef="reason">
+                            <th mat-header-cell *matHeaderCellDef> Lý do </th>
+                            <td mat-cell *matCellDef="let row" class="reason-cell" matTooltip="{{row.reason}}"> 
+                                {{row.reason}} 
+                            </td>
+                        </ng-container>
+                        <ng-container matColumnDef="status">
+                            <th mat-header-cell *matHeaderCellDef> Trạng thái </th>
+                            <td mat-cell *matCellDef="let row">
+                                <span class="status-badge" [ngClass]="getStatusClass(row.status)">
+                                    {{ getStatusLabel(row.status) }}
+                                </span>
+                            </td>
+                        </ng-container>
+                        <ng-container matColumnDef="adminActions">
+                            <th mat-header-cell *matHeaderCellDef class="text-right"> Thao tác </th>
+                            <td mat-cell *matCellDef="let row" class="text-right">
+                                <div *ngIf="row.status === 'Pending'" class="action-buttons">
+                                    <button mat-stroked-button class="btn-approve" (click)="approve(row.id)">
+                                        <mat-icon>check</mat-icon> Duyệt
+                                    </button>
+                                    <button mat-stroked-button color="warn" class="btn-reject" (click)="reject(row.id)">
+                                        <mat-icon>close</mat-icon> Từ chối
+                                    </button>
+                                </div>
+                                <span *ngIf="row.status !== 'Pending'" class="processed-text">
+                                    <mat-icon>check_circle_outline</mat-icon> Đã xong
+                                </span>
+                            </td>
+                        </ng-container>
+                        <tr mat-header-row *matHeaderRowDef="adminDisplayedColumns"></tr>
+                        <tr mat-row *matRowDef="let row; columns: adminDisplayedColumns;"></tr>
+                    </table>
+                    <mat-paginator #paginatorAll [pageSizeOptions]="[5, 10]" showFirstLastButtons></mat-paginator>
+                </div>
+            </mat-tab>
+        </mat-tab-group>
+    </mat-card>
+</div>

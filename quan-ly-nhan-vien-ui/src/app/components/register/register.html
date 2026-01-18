@@ -1,0 +1,49 @@
+<div class="split-layout reverse-layout">
+    <div class="left-banner register-banner">
+        <div class="banner-content">
+            <div class="logo-circle">
+                <mat-icon>groups</mat-icon>
+            </div>
+            <h1>Tham gia cùng chúng tôi</h1>
+            <p>Tạo tài khoản ngay để quản lý công việc hiệu quả hơn.</p>
+        </div>
+    </div>
+    <div class="right-form-container">
+        <div class="form-wrapper">
+            <div class="form-header">
+                <h2>Đăng Ký Mới 🚀</h2>
+                <p>Nhập thông tin của bạn để bắt đầu</p>
+            </div>
+
+            <form [formGroup]="registerForm" (ngSubmit)="onSubmit()">
+                <mat-form-field appearance="outline" class="custom-field">
+                    <mat-label>Email cá nhân</mat-label>
+                    <mat-icon matPrefix>mail_outline</mat-icon>
+                    <input matInput formControlName="email" type="email" placeholder="example@gmail.com" required>
+                    <mat-error *ngIf="registerForm.get('email')?.hasError('required')">Bạn cần nhập email</mat-error>
+                    <mat-error *ngIf="registerForm.get('email')?.hasError('email')">Email không hợp lệ</mat-error>
+                </mat-form-field>
+
+                <mat-form-field appearance="outline" class="custom-field">
+                    <mat-label>Mật khẩu</mat-label>
+                    <mat-icon matPrefix>vpn_key</mat-icon>
+                    <input matInput formControlName="password" type="password" placeholder="Tối thiểu 6 ký tự" required>
+                    <mat-error *ngIf="registerForm.get('password')?.hasError('required')">Bạn cần tạo mật khẩu</mat-error>
+                    <mat-error *ngIf="registerForm.get('password')?.hasError('minlength')">Mật khẩu quá ngắn (min 6)</mat-error>
+                </mat-form-field>
+
+                <div *ngIf="errorMessage" class="error-box">
+                    <mat-icon>warning</mat-icon> {{ errorMessage }}
+                </div>
+
+                <button mat-flat-button color="accent" class="btn-block-submit" type="submit" [disabled]="registerForm.invalid">
+                    TẠO TÀI KHOẢN
+                </button>
+
+                <div class="footer-link">
+                    Đã là thành viên? <a routerLink="/login">Đăng nhập tại đây</a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>

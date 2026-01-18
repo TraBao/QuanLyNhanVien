@@ -1,0 +1,58 @@
+<div class="split-layout">
+    <div class="left-banner">
+        <div class="banner-content">
+            <div class="logo-circle">
+                <mat-icon>admin_panel_settings</mat-icon>
+            </div>
+            <h1>HR Manager System</h1>
+            <p>Hệ thống quản lý nhân sự toàn diện, hiệu quả và bảo mật.</p>
+            <div class="decor-dots">
+                <span></span><span></span><span></span>
+            </div>
+        </div>
+    </div>
+    <div class="right-form-container">
+        <div class="form-wrapper">
+            <div class="form-header">
+                <h2>Xin chào! 👋</h2>
+                <p>Vui lòng đăng nhập để tiếp tục</p>
+            </div>
+
+            <form [formGroup]="loginForm" (ngSubmit)="onSubmit()">
+                <mat-form-field appearance="outline" class="custom-field">
+                    <mat-label>Email công ty</mat-label>
+                    <mat-icon matPrefix>alternate_email</mat-icon>
+                    <input matInput formControlName="email" type="email" placeholder="name@company.com" required>
+                    <mat-error *ngIf="loginForm.get('email')?.hasError('required')">Bạn chưa nhập email</mat-error>
+                    <mat-error *ngIf="loginForm.get('email')?.hasError('email')">Email không hợp lệ</mat-error>
+                </mat-form-field>
+
+                <mat-form-field appearance="outline" class="custom-field">
+                    <mat-label>Mật khẩu</mat-label>
+                    <mat-icon matPrefix>lock_open</mat-icon>
+                    <input matInput formControlName="password" [type]="hidePassword ? 'password' : 'text'" required>
+                    <button mat-icon-button matSuffix (click)="hidePassword = !hidePassword" [attr.aria-label]="'Ẩn hiện mật khẩu'" type="button">
+                        <mat-icon>{{hidePassword ? 'visibility_off' : 'visibility'}}</mat-icon>
+                    </button>
+                    <mat-error *ngIf="loginForm.get('password')?.hasError('required')">Bạn chưa nhập mật khẩu</mat-error>
+                </mat-form-field>
+
+                <div class="form-options">
+                    <mat-checkbox color="primary">Ghi nhớ đăng nhập</mat-checkbox>
+                </div>
+
+                <div *ngIf="errorMessage" class="error-box">
+                    <mat-icon>error</mat-icon> {{ errorMessage }}
+                </div>
+
+                <button mat-flat-button color="primary" class="btn-block-submit" type="submit" [disabled]="loginForm.invalid">
+                    ĐĂNG NHẬP
+                </button>
+
+                <div class="footer-link">
+                    Chưa có tài khoản? <a routerLink="/register">Đăng ký ngay</a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>

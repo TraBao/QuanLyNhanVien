@@ -1,0 +1,245 @@
+$bg-color: #f3f4f6;
+$primary: #3f51b5;
+$green: #2e7d32;
+$red: #d32f2f;
+$orange: #f57f17;
+
+.user-dash-container {
+    padding: 30px;
+    background-color: $bg-color;
+    min-height: 100vh;
+}
+
+.welcome-text h2 { 
+    margin-bottom: 24px; 
+    color: #1f2937; 
+    font-size: 22px; 
+    font-weight: 700; 
+}
+
+.main-grid {
+    display: grid;
+    grid-template-columns: 3fr 2fr;
+    gap: 24px;
+    align-items: start;
+}
+.attendance-card {
+    border-radius: 20px !important;
+    padding: 30px !important;
+    text-align: center;
+    background: white;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.05) !important;
+}
+
+.time-section {
+    margin-bottom: 30px;
+    
+    .date-badge {
+        background: #eef2ff; color: $primary; 
+        padding: 6px 16px; border-radius: 20px; 
+        font-weight: 600; font-size: 14px;
+        text-transform: uppercase; letter-spacing: 1px;
+    }
+
+    .digital-clock {
+        font-size: 64px;
+        font-weight: 800;
+        color: $primary;
+        margin: 15px 0;
+        font-family: 'Roboto Mono', monospace;
+        line-height: 1;
+    }
+}
+
+.status-indicators {
+    display: flex; justify-content: center; gap: 10px;
+    .status-tag {
+        display: inline-flex; align-items: center; gap: 6px;
+        padding: 6px 14px; border-radius: 12px; font-size: 13px; font-weight: 600;
+        
+        &.working { background: #e8f5e9; color: $green; border: 1px solid #c8e6c9; }
+        &.lunch { background: #fff8e1; color: $orange; border: 1px solid #ffe082; }
+        
+        mat-icon { font-size: 18px; width: 18px; height: 18px; }
+    }
+}
+
+.btn-checkin {
+    height: 60px; padding: 0 40px; font-size: 18px; border-radius: 30px;
+    background-color: $green !important; color: white !important;
+    box-shadow: 0 10px 20px rgba(46, 125, 50, 0.3);
+    transition: transform 0.2s;
+    
+    &:hover { transform: scale(1.05); }
+    mat-icon { margin-right: 10px; }
+}
+
+.working-panel {
+    background: #f8fafc;
+    border-radius: 16px;
+    padding: 20px;
+    border: 1px solid #e2e8f0;
+
+    .info-row {
+        display: flex; justify-content: space-around; margin-bottom: 20px; text-align: left;
+        
+        .label { color: #64748b; font-size: 13px; display: block; margin-bottom: 4px; }
+        .value { font-size: 18px; color: #0f172a; }
+        
+        .late-badge {
+            background: $red; color: white; padding: 2px 6px; border-radius: 4px; 
+            font-size: 10px; margin-left: 6px; vertical-align: middle;
+        }
+
+        .progress-wrap { width: 150px; }
+        small { display: block; text-align: right; margin-top: 4px; font-weight: 600; color: $primary; }
+    }
+
+    .btn-checkout {
+        background-color: $red !important; color: white !important;
+        width: 100%; border-radius: 10px; height: 44px;
+        box-shadow: 0 4px 12px rgba(211, 47, 47, 0.2);
+    }
+}
+
+.done-status {
+    color: $green;
+    .success-icon { 
+        width: 64px; height: 64px; background: #dcfce7; border-radius: 50%;
+        margin: 0 auto 16px; display: flex; align-items: center; justify-content: center;
+        color: $green;
+        mat-icon { font-size: 32px; width: 32px; height: 32px; }
+    }
+}
+
+.table-card { 
+    background: white; border-radius: 16px; overflow: hidden; 
+    box-shadow: 0 4px 10px rgba(0,0,0,0.05);
+}
+table { width: 100%; }
+th.mat-header-cell { background: #f9fafb; font-weight: 600; color: #4b5563; }
+
+.time-pill {
+    padding: 4px 12px; border-radius: 20px; font-weight: 600; font-size: 13px;
+    &.green { color: $green; background: #dcfce7; }
+    &.grey { color: #64748b; background: #f1f5f9; }
+    
+    &.red-bg { background: #fee2e2; color: $red; }
+}
+
+.hours-badge {
+    background: #e0e7ff; color: $primary; 
+    padding: 4px 10px; border-radius: 8px; font-weight: 700;
+}
+
+.news-card {
+    border-radius: 16px !important; box-shadow: 0 4px 15px rgba(0,0,0,0.05) !important;
+    .align-middle { margin-right: 8px; color: $primary; }
+}
+
+.news-row {
+    display: flex; gap: 16px; padding: 16px 0; border-bottom: 1px solid #f1f5f9;
+    &:last-child { border-bottom: none; }
+
+    .news-icon {
+        width: 42px; height: 42px; background: #f1f5f9; border-radius: 12px;
+        display: flex; align-items: center; justify-content: center;
+        &.important-bg { background: #fef2f2; }
+    }
+    
+    h4 { margin: 0 0 4px; font-size: 15px; color: #1e293b; &.important { color: $red; } }
+    p { margin: 0 0 6px; font-size: 13px; color: #64748b; line-height: 1.5; }
+    .red-icon { color: $red; }
+}
+
+.status-badge {
+    padding: 4px 10px;
+    border-radius: 6px;
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    
+    &.status-success { background: #dcfce7; color: #166534; }
+    &.status-warning { background: #fef3c7; color: #92400e; }
+    &.status-info { background: #e0f2fe; color: #075985; }
+    &.status-danger { background: #fee2e2; color: #991b1b; }
+}
+.webcam-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background-color: rgba(0, 0, 0, 0.6);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    z-index: 1000;
+}
+
+.webcam-card {
+    background: white;
+    padding: 24px;
+    border-radius: 12px;
+    box-shadow: 0 5px 20px rgba(0,0,0,0.2);
+    text-align: center;
+    width: 400px;
+}
+
+.webcam-title {
+    margin-top: 0;
+    font-weight: 500;
+    font-size: 1.5rem;
+    color: #333;
+}
+
+.webcam-container, .snapshot-container {
+    margin: 20px auto;
+    width: 350px;
+    height: 350px;
+    border-radius: 8px;
+    overflow: hidden;
+    background-color: #f0f0f0;
+
+    &.hidden {
+        display: none;
+    }
+
+    img, webcam {
+        display: block;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+}
+
+.webcam-actions {
+    display: flex;
+    justify-content: center;
+    gap: 12px;
+    margin-top: 20px;
+}
+
+.webcam-error {
+    color: #f44336;
+    padding: 10px;
+    background-color: #fddddd;
+    border-radius: 4px;
+    margin: 15px 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+}
+
+.mt-4 { margin-top: 24px; }
+.section-title { font-size: 18px; font-weight: 600; margin-bottom: 16px; color: #374151; }
+
+.hover-table tr.mat-row:hover {
+    background-color: #f8fafc;
+    cursor: default;
+}
+
+@media (max-width: 900px) {
+    .main-grid { grid-template-columns: 1fr; }
+}

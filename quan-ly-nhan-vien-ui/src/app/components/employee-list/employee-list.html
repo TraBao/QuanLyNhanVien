@@ -1,0 +1,98 @@
+<div class="list-container">
+    <div class="page-header">
+        <div class="header-content">
+            <h2>Danh sách Nhân sự</h2>
+            <span class="subtitle">Quản lý {{ (totalItems$ | async) || 0 }} hồ sơ nhân viên trong hệ thống</span>
+        </div>
+        
+        <div class="header-actions">
+            <div class="search-box">
+                <mat-icon>search</mat-icon>
+                <input type="text" placeholder="Tìm theo tên, email..." [formControl]="searchControl">
+                <button mat-icon-button *ngIf="searchControl.value" (click)="clearSearch()">
+                    <mat-icon>close</mat-icon>
+                </button>
+            </div>
+
+            <button mat-raised-button color="primary" class="btn-add" [disabled]="!canManage" *ngIf="canManage" routerLink="/employees/new">
+                <mat-icon>person_add</mat-icon> Thêm mới
+            </button>
+        </div>
+    </div>
+    <div class="content-wrapper">
+        <div class="loading-overlay" *ngIf="isLoading$ | async">
+            <mat-spinner diameter="50"></mat-spinner>
+            <p>Đang tải dữ liệu...</p>
+        </div>
+        <ng-container *ngIf="(employees$ | async) as employees">
+            <div class="employee-grid" *ngIf="employees.length > 0; else emptyState">
+                <mat-card class="employee-card" *ngFor="let emp of employees">
+                    <div class="card-status-dot" [class.locked]="emp.isLocked" [matTooltip]="emp.isLocked ? 'Tài khoản bị khóa' : 'Đang hoạt động'"></div>
+                    
+                    <div class="card-body">
+                        <div class="avatar-wrapper">
+                            <img *ngIf="emp.avatarUrl; else noAvatar" [src]="getFullUrl(emp.avatarUrl)" alt="Avatar" onerror="this.src='assets/avatar-placeholder.png'">
+                            <ng-template #noAvatar>
+                                <div class="avatar-placeholder">
+                                    {{ emp.firstName?.charAt(0) | uppercase }}
+                                </div>
+                            </ng-template>
+                        </div>
+                        <div class="info-wrapper">
+                            <h3 class="emp-name">{{ emp.lastName }} {{ emp.firstName }}</h3>
+                            <span class="emp-role">Nhân viên chính thức</span>
+                            <span class="emp-email">{{ emp.email }}</span>
+                            
+                            <div class="emp-salary">
+                                <span class="label">Lương cơ bản:</span>
+                                <span class="value">{{ emp.salary | number }} ₫</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="work-mode-section" *ngIf="canManage">
+                        <span class="label">Làm việc từ xa</span>
+                        <mat-slide-toggle
+                            [checked]="emp.workMode === 'Remote'"
+                            (change)="onWorkModeChange($event, emp)"
+                            [matTooltip]="emp.workMode === 'Remote' ? 'Chuyển sang làm tại văn phòng' : 'Cho phép làm việc từ xa'">
+                        </mat-slide-toggle>
+                    </div>
+                    <mat-divider></mat-divider>
+
+                    <div class="card-actions">
+                        <button mat-icon-button color="primary" [routerLink]="['/employees/edit', emp.id]" matTooltip="Chỉnh sửa hồ sơ">
+                            <mat-icon>edit_note</mat-icon>
+                        </button>
+                        
+                        <button mat-icon-button *ngIf="isAdmin" 
+                                [color]="emp.isLocked ? 'warn' : 'accent'" 
+                                (click)="onToggleLock(emp)" 
+                                [matTooltip]="emp.isLocked ? 'Mở khóa' : 'Khóa tài khoản'">
+                            <mat-icon>{{ emp.isLocked ? 'lock' : 'lock_open' }}</mat-icon>
+                        </button>
+
+                        <button mat-icon-button color="warn" *ngIf="canManage" (click)="onDelete(emp.id)" matTooltip="Xóa hồ sơ">
+                            <mat-icon>delete_outline</mat-icon>
+                        </button>
+                    </div>
+                </mat-card>
+            </div>
+        </ng-container>
+        <ng-template #emptyState>
+            <div *ngIf="!(isLoading$ | async)" class="empty-state-container">
+                <img src="assets/not-found.png" alt="Not found">
+                <h3>Không tìm thấy nhân viên nào</h3>
+                <p>Thử tìm kiếm với từ khóa khác hoặc thêm nhân viên mới.</p>
+            </div>
+        </ng-template>
+    </div>
+    <mat-paginator 
+        class="custom-paginator"
+        [length]="(totalItems$ | async) || 0"
+        [pageSize]="pageSize"
+        [pageSizeOptions]="[8, 12, 24]"
+        (page)="onPageChange($event)"
+        showFirstLastButtons>
+    </mat-paginator>
+</div>

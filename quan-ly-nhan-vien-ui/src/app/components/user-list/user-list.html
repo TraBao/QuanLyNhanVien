@@ -1,0 +1,110 @@
+<div class="user-list-container">
+    <mat-card class="table-card">
+        <div class="table-header">
+            <div class="header-title">
+                <h2>Quản lý Tài khoản</h2>
+                <span class="subtitle">Phân quyền và kiểm soát truy cập</span>
+            </div>
+            
+            <mat-form-field appearance="outline" class="search-field" subscriptSizing="dynamic">
+                <mat-icon matPrefix>search</mat-icon>
+                <mat-label>Tìm tài khoản...</mat-label>
+                <input matInput (keyup)="applyFilter($event)" placeholder="Nhập email..." #input>
+            </mat-form-field>
+        </div>
+
+        <div class="table-responsive">
+            <table mat-table [dataSource]="dataSource" matSort>
+                <ng-container matColumnDef="email">
+                    <th mat-header-cell *matHeaderCellDef mat-sort-header> Tài khoản (Email) </th>
+                    <td mat-cell *matCellDef="let row"> 
+                        <div class="user-info">
+                            <div class="avatar-placeholder" [class.locked]="isLocked(row)">
+                                {{ row.email.charAt(0).toUpperCase() }}
+                            </div>
+                            <div class="email-wrapper">
+                                <div class="email-line">
+                                    <span class="email-text">{{row.email}}</span>
+                                    <mat-icon *ngIf="!row.isLinkedToEmployee" class="warning-icon" matTooltip="Tài khoản này chưa được liên kết với hồ sơ nhân viên.">warning</mat-icon>
+                                </div>
+                                <span *ngIf="isLocked(row)" class="locked-tag">
+                                    <mat-icon>lock</mat-icon> Đã khóa
+                                </span>
+                            </div>
+                        </div>
+                    </td>
+                </ng-container>
+
+                <ng-container matColumnDef="roles">
+                    <th mat-header-cell *matHeaderCellDef mat-sort-header> Vai trò </th>
+                    <td mat-cell *matCellDef="let row">
+                        <mat-form-field appearance="fill" class="role-select-field">
+                            <mat-select [value]="row.roles[0]"
+                                        (selectionChange)="openRoleDialog(row, [$event.value])"
+                                        placeholder="Chọn vai trò"
+                                        [disabled]="row.email === currentUserEmail"
+                                        [matTooltip]="row.email === currentUserEmail ? 'Không thể thay đổi quyền của chính bạn' : ''">
+                                <mat-option value="Admin">Quản trị viên (Admin)</mat-option>
+                                <mat-option value="User">Nhân viên</mat-option>
+                            </mat-select>
+                        </mat-form-field>
+                    </td>
+                </ng-container>
+
+                <ng-container matColumnDef="permissions">
+                    <th mat-header-cell *matHeaderCellDef> Quyền chi tiết </th>
+                    <td mat-cell *matCellDef="let row">
+                        <span *ngIf="row.roles.includes('Admin')" class="perm-full">
+                            <mat-icon>verified</mat-icon> Toàn quyền hệ thống
+                        </span>
+                        <div *ngIf="!row.roles.includes('Admin') && row.permissions" class="perm-tags-wrapper">
+                            <span class="perm-tag" *ngFor="let p of row.permissions.split(',')">
+                                {{ p.split('_')[1] || p | lowercase }}
+                            </span>
+                        </div>
+                        <span *ngIf="!row.roles.includes('Admin') && !row.permissions" class="perm-none">
+                            Chưa được cấp quyền
+                        </span>
+                    </td>
+                </ng-container>
+
+                <ng-container matColumnDef="actions">
+                    <th mat-header-cell *matHeaderCellDef class="text-center"> Thao tác </th>
+                    <td mat-cell *matCellDef="let row" class="text-center">
+                        <div class="action-buttons">
+                            <button mat-icon-button color="accent"
+                                    *ngIf="!row.roles.includes('Admin')"
+                                    (click)="openPermissionDialog(row)"
+                                    matTooltip="Phân quyền chi tiết">
+                                <mat-icon>vpn_key</mat-icon>
+                            </button>
+                            <ng-container *ngIf="row.email !== currentUserEmail">
+                                <button *ngIf="!isLocked(row)" mat-icon-button color="warn" (click)="toggleLock(row)" matTooltip="Khóa tài khoản này">
+                                    <mat-icon>lock_open</mat-icon>
+                                </button>
+                                <button *ngIf="isLocked(row)" mat-icon-button color="primary" (click)="toggleLock(row)" matTooltip="Mở khóa tài khoản">
+                                    <mat-icon>lock</mat-icon>
+                                </button>
+                                <button mat-icon-button color="warn" 
+                                        *ngIf="!row.isLinkedToEmployee && !row.roles.includes('Admin')" 
+                                        (click)="deleteUser(row)" 
+                                        matTooltip="Xóa vĩnh viễn tài khoản này">
+                                    <mat-icon>delete_forever</mat-icon>
+                                </button>
+                            </ng-container>
+                        </div>
+                    </td>
+                </ng-container>
+        
+                <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+                <tr mat-row *matRowDef="let row; columns: displayedColumns;"></tr>
+                
+                <tr class="mat-row" *matNoDataRow>
+                    <td class="mat-cell no-data" [attr.colspan]="displayedColumns.length">Không tìm thấy tài khoản nào khớp với tìm kiếm.</td>
+                </tr>
+            </table>
+        </div>
+        
+        <mat-paginator [pageSizeOptions]="[5, 10, 25]" showFirstLastButtons></mat-paginator>
+    </mat-card>
+</div>

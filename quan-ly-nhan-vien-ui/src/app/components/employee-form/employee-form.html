@@ -1,0 +1,136 @@
+<div class="form-wrapper">
+    <div class="page-header">
+        <button mat-icon-button routerLink="/employees" class="back-btn">
+            <mat-icon>arrow_back</mat-icon>
+        </button>
+        <div class="title-group">
+            <h2 class="title">{{ employeeId ? 'Hồ Sơ Nhân Viên' : 'Tiếp Nhận Nhân Sự Mới' }}</h2>
+            <span class="subtitle">Điền đầy đủ thông tin để hoàn tất hồ sơ</span>
+        </div>
+    </div>
+
+    <form [formGroup]="employeeForm" (ngSubmit)="onSubmit()" class="main-form">
+        <div class="split-layout">
+            <div class="left-panel">
+                <mat-card class="profile-card">
+                    <div class="avatar-section">
+                        <div class="avatar-circle">
+                            <img *ngIf="previewUrl" [src]="previewUrl" class="avatar-img">
+                            <span *ngIf="!previewUrl" class="initials">
+                                {{ (employeeForm.get('firstName')?.value || '?').charAt(0) | uppercase }}
+                            </span>
+                            <label class="upload-overlay" *ngIf="canEdit">
+                                <input type="file" (change)="onFileSelected($event)" accept="image/*" hidden>
+                                <mat-icon>camera_alt</mat-icon>
+                                <span>Đổi ảnh</span>
+                            </label>
+                        </div>
+                        <div class="name-display">
+                            <h3>{{ employeeForm.get('lastName')?.value }} {{ employeeForm.get('firstName')?.value }}</h3>
+                            <p>{{ employeeForm.get('email')?.value || 'Chưa có email' }}</p>
+                        </div>
+                    </div>
+
+                    <div class="basic-info">
+                        <mat-form-field appearance="outline" class="full-width">
+                            <mat-label>Họ & Tên đệm</mat-label>
+                            <input matInput formControlName="lastName" required placeholder="Nguyễn Văn">
+                        </mat-form-field>
+
+                        <mat-form-field appearance="outline" class="full-width">
+                            <mat-label>Tên</mat-label>
+                            <input matInput formControlName="firstName" required placeholder="An">
+                        </mat-form-field>
+
+                        <mat-form-field appearance="outline" class="full-width">
+                            <mat-label>Email</mat-label>
+                            <mat-icon matPrefix>email</mat-icon>
+                            <input matInput formControlName="email" type="email" required>
+                        </mat-form-field>
+
+                        <mat-form-field appearance="outline" class="full-width">
+                            <mat-label>Số điện thoại</mat-label>
+                            <mat-icon matPrefix>phone</mat-icon>
+                            <input matInput formControlName="phoneNumber" required>
+                        </mat-form-field>
+                    </div>
+                </mat-card>
+            </div>
+            <div class="right-panel">
+                <mat-card class="detail-card">
+                    <div class="card-header">
+                        <div class="icon-box"><mat-icon>badge</mat-icon></div>
+                        <h3>Thông tin chi tiết</h3>
+                    </div>
+                    <div class="card-body grid-2">
+                        <mat-form-field appearance="outline">
+                            <mat-label>Ngày sinh</mat-label>
+                            <input matInput [matDatepicker]="picker" formControlName="dateOfBirth" required (click)="picker.open()">
+                            <mat-datepicker-toggle matSuffix [for]="picker"></mat-datepicker-toggle>
+                            <mat-datepicker #picker></mat-datepicker>
+                        </mat-form-field>
+
+                        <mat-form-field appearance="outline">
+                            <mat-label>Địa chỉ</mat-label>
+                            <input matInput formControlName="address" required>
+                            <mat-icon matSuffix>home</mat-icon>
+                        </mat-form-field>
+                    </div>
+                </mat-card>
+                <mat-card class="detail-card mt-3">
+                    <div class="card-header">
+                        <div class="icon-box green"><mat-icon>payments</mat-icon></div>
+                        <h3>Công việc & Lương thưởng</h3>
+                    </div>
+                    <div class="card-body grid-2">
+                        <mat-form-field appearance="outline">
+                            <mat-label>Phòng ban</mat-label>
+                            <mat-select formControlName="departmentId" required>
+                                <mat-option *ngFor="let dept of departments" [value]="dept.id">
+                                    {{ dept.name }}
+                                </mat-option>
+                            </mat-select>
+                        </mat-form-field>
+
+                        <mat-form-field appearance="outline">
+                            <mat-label>Mức lương cơ bản</mat-label>
+                            <input matInput type="number" formControlName="salary" required class="salary-input">
+                            <span matSuffix>VNĐ</span>
+                        </mat-form-field>
+                    </div>
+                </mat-card>
+                <mat-card class="detail-card mt-3">
+                    <div class="card-header">
+                        <div class="icon-box purple"><mat-icon>account_balance</mat-icon></div>
+                        <h3>Tài khoản ngân hàng</h3>
+                    </div>
+                    <div class="card-body grid-3">
+                        <mat-form-field appearance="outline">
+                            <mat-label>Ngân hàng</mat-label>
+                            <input matInput formControlName="bankName" placeholder="MB Bank">
+                        </mat-form-field>
+                        
+                        <mat-form-field appearance="outline">
+                            <mat-label>Số tài khoản</mat-label>
+                            <input matInput formControlName="bankAccountNumber">
+                        </mat-form-field>
+
+                        <mat-form-field appearance="outline">
+                            <mat-label>Chủ tài khoản</mat-label>
+                            <input matInput formControlName="bankAccountName" style="text-transform: uppercase;">
+                        </mat-form-field>
+                    </div>
+                </mat-card>
+                <div *ngIf="employeeId && canEdit" class="docs-section mt-3">
+                    <app-employee-docs [employeeId]="employeeId"></app-employee-docs>
+                </div>
+                <div class="form-footer">
+                    <button mat-button type="button" routerLink="/employees" class="btn-cancel">Hủy bỏ</button>
+                    <button mat-raised-button color="primary" type="submit" [disabled]="employeeForm.invalid" class="btn-save">
+                        <mat-icon>save</mat-icon> Lưu Hồ Sơ
+                    </button>
+                </div>
+            </div>
+        </div>
+    </form>
+</div>

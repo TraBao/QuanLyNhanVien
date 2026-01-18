@@ -1,0 +1,130 @@
+<!-- department-manager.component.html -->
+
+<div class="dept-container">
+    <div class="page-header">
+        <div class="title-box">
+            <h2>Quản lý Phòng Ban</h2>
+            <span class="subtitle">Thiết lập cơ cấu tổ chức doanh nghiệp</span>
+        </div>
+    </div>
+    
+    <div class="content-wrapper">
+        <mat-card class="form-card sticky-card">
+            <div class="card-header">
+                <div class="header-icon">
+                    <mat-icon>{{ isEditMode ? 'edit_note' : 'domain_add' }}</mat-icon>
+                </div>
+                <div>
+                    <h3>{{ isEditMode ? 'Cập nhật thông tin' : 'Thêm phòng ban mới' }}</h3>
+                    <p class="card-desc">Điền thông tin chi tiết bên dưới</p>
+                </div>
+            </div>
+            
+            <form (ngSubmit)="saveDepartment()">
+                <mat-form-field appearance="outline" class="full-width">
+                    <mat-label>Tên phòng ban</mat-label>
+                    <mat-icon matPrefix>apartment</mat-icon>
+                    <input matInput [(ngModel)]="deptForm.name" name="name" required placeholder="Ví dụ: Phòng Kỹ thuật">
+                </mat-form-field>
+
+                <mat-form-field appearance="outline" class="full-width">
+                    <mat-label>Trưởng phòng (Quản lý)</mat-label>
+                    <mat-icon matPrefix>badge</mat-icon>
+                    <mat-select [(ngModel)]="deptForm.managerId" name="managerId">
+                        <mat-option [value]="null">-- Chưa bổ nhiệm --</mat-option>
+                        <mat-option *ngFor="let emp of employees" [value]="emp.id">
+                            {{ emp.lastName }} {{ emp.firstName }} ({{ emp.email }})
+                        </mat-option>
+                    </mat-select>
+                    <mat-hint>Người chịu trách nhiệm quản lý phòng ban này</mat-hint>
+                </mat-form-field>
+
+                <mat-form-field appearance="outline" class="full-width desc-field">
+                    <mat-label>Mô tả chức năng</mat-label>
+                    <textarea matInput [(ngModel)]="deptForm.description" name="description" rows="4" placeholder="Mô tả nhiệm vụ của phòng ban..."></textarea>
+                </mat-form-field>
+
+                <div class="actions">
+                    <button *ngIf="isEditMode" mat-button type="button" (click)="resetForm()" color="warn" class="btn-cancel">
+                        Hủy bỏ
+                    </button>
+                    <button mat-raised-button color="primary" type="submit" [disabled]="!deptForm.name" class="btn-submit">
+                        <mat-icon>{{ isEditMode ? 'save' : 'add_circle' }}</mat-icon>
+                        {{ isEditMode ? 'Lưu thay đổi' : 'Tạo mới' }}
+                    </button>
+                </div>
+            </form>
+        </mat-card>
+        <mat-card class="list-card">
+            <div class="list-header">
+                <h3>Danh sách hiện tại</h3>
+                <span class="badge">{{ departments.length }} phòng</span>
+            </div>
+
+            <div class="table-responsive">
+                <table mat-table [dataSource]="departments" class="full-width-table">
+                    <!-- Column ID -->
+                    <ng-container matColumnDef="id">
+                        <th mat-header-cell *matHeaderCellDef style="width: 60px;"> ID </th>
+                        <td mat-cell *matCellDef="let element" class="id-cell"> 
+                            <span class="id-badge">#{{element.id}}</span> 
+                        </td>
+                    </ng-container>
+
+                    <!-- Column Name -->
+                    <ng-container matColumnDef="name">
+                        <th mat-header-cell *matHeaderCellDef style="width: 20%;"> Tên phòng </th>
+                        <td mat-cell *matCellDef="let element"> 
+                            <span class="dept-name">{{element.name}}</span>
+                        </td>
+                    </ng-container>
+
+                    <!-- Column Manager -->
+                    <ng-container matColumnDef="manager">
+                        <th mat-header-cell *matHeaderCellDef> Trưởng phòng </th>
+                        <td mat-cell *matCellDef="let element">
+                            <div class="manager-info" *ngIf="element.manager; else noManager">
+                                <mat-icon class="manager-icon">person</mat-icon>
+                                <span>{{ element.manager.lastName }} {{ element.manager.firstName }}</span>
+                            </div>
+                            <ng-template #noManager>
+                                <span class="text-muted italic">-- Trống --</span>
+                            </ng-template>
+                        </td>
+                    </ng-container>
+
+                    <!-- Column Description -->
+                    <ng-container matColumnDef="description">
+                        <th mat-header-cell *matHeaderCellDef> Mô tả </th>
+                        <td mat-cell *matCellDef="let element" class="desc-text">
+                            {{element.description || 'Chưa có mô tả'}}
+                        </td>
+                    </ng-container>
+
+                    <!-- Column Actions -->
+                    <ng-container matColumnDef="actions">
+                        <th mat-header-cell *matHeaderCellDef class="text-right" style="width: 100px;"> Thao tác </th>
+                        <td mat-cell *matCellDef="let element">
+                            <div class="action-buttons">
+                                <button mat-icon-button color="primary" (click)="editDept(element)" matTooltip="Sửa">
+                                    <mat-icon>edit</mat-icon>
+                                </button>
+                                <button mat-icon-button color="warn" (click)="deleteDept(element.id)" matTooltip="Xóa">
+                                    <mat-icon>delete</mat-icon>
+                                </button>
+                            </div>
+                        </td>
+                    </ng-container>
+
+                    <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+                    <tr mat-row *matRowDef="let row; columns: displayedColumns;"></tr>
+                </table>
+            </div>
+            
+            <div *ngIf="departments.length === 0" class="no-data">
+                <mat-icon>domain_disabled</mat-icon>
+                <p>Chưa có phòng ban nào được tạo.</p>
+            </div>
+        </mat-card>
+    </div>
+</div>

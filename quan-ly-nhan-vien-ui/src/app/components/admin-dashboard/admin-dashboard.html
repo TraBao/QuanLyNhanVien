@@ -1,0 +1,119 @@
+<div class="dashboard-container">
+    <div class="page-header">
+        <div>
+            <h2 class="page-title">Bảng điều khiển</h2>
+            <p class="page-subtitle">Tổng quan nhanh về toàn bộ hệ thống của bạn.</p>
+        </div>
+    </div>
+    <div class="dashboard-grid">
+        <div class="main-content">
+            <div class="stats-grid">
+                <mat-card class="stat-card" routerLink="/employees">
+                    <div class="stat-icon icon-blue"><mat-icon>groups</mat-icon></div>
+                    <div class="stat-content">
+                        <p class="stat-label">Tổng nhân viên</p>
+                        <h3 class="stat-value">{{ (stats.totalEmployees || stats.TotalEmployees) || 0 }}</h3>
+                    </div>
+                </mat-card>
+                <mat-card class="stat-card" routerLink="/payroll">
+                    <div class="stat-icon icon-green"><mat-icon>paid</mat-icon></div>
+                    <div class="stat-content">
+                        <p class="stat-label">Quỹ lương (Tháng {{ currentMonth }})</p>
+                        <h3 class="stat-value">{{ (stats.totalSalary | number) || (stats.TotalSalary | number) }} đ</h3>
+                    </div>
+                </mat-card>
+                <mat-card class="stat-card" routerLink="/leaves">
+                    <div class="stat-icon icon-orange"><mat-icon>pending_actions</mat-icon></div>
+                    <div class="stat-content">
+                        <p class="stat-label">Đơn nghỉ chờ duyệt</p>
+                        <h3 class="stat-value">{{ (stats.pendingLeaves || stats.PendingLeaves) || 0 }}</h3>
+                    </div>
+                </mat-card>
+            </div>
+            <div class="charts-grid">
+                 <mat-card class="chart-card">
+                    <div class="chart-header">
+                        <h3><mat-icon>bar_chart</mat-icon> Biến động chi phí lương {{ currentYear }}</h3>
+                        <button mat-icon-button><mat-icon>more_vert</mat-icon></button>
+                    </div>
+                    <div class="chart-wrapper" *ngIf="chartLoaded; else loadingTpl">
+                        <canvas baseChart [data]="barChartData" type="bar" [options]="barChartOptions"></canvas>
+                    </div>
+                </mat-card>
+                <mat-card class="chart-card">
+                    <div class="chart-header">
+                        <h3><mat-icon>pie_chart</mat-icon> Phân bổ nhân sự theo phòng ban</h3>
+                       <button mat-icon-button><mat-icon>more_vert</mat-icon></button>
+                    </div>
+                    <div class="chart-wrapper" *ngIf="chartLoaded; else loadingTpl">
+                        <canvas baseChart [data]="pieChartData" type="pie" [options]="pieChartOptions"></canvas>
+                    </div>
+                </mat-card>
+            </div>
+        </div>
+
+        <div class="side-content">
+            <mat-card class="attendance-summary-card">
+                <div class="card-header">
+                    <h3>Nhân sự hôm nay ({{ today | date:'dd/MM' }})</h3>
+                </div>
+                <mat-list>
+                    <mat-list-item>
+                        <mat-icon matListItemIcon class="icon-present">task_alt</mat-icon>
+                        <div matListItemTitle>Đã có mặt</div>
+                        <span matListItemMeta class="value-present">{{ (stats.attendanceToday?.present || stats.AttendanceToday?.Present) }}</span>
+                    </mat-list-item>
+                    <mat-divider></mat-divider>
+                    <mat-list-item>
+                        <mat-icon matListItemIcon class="icon-late">history</mat-icon>
+                        <div matListItemTitle>Đi muộn</div>
+                        <span matListItemMeta class="value-late">{{ (stats.attendanceToday?.late || stats.AttendanceToday?.Late) }}</span>
+                    </mat-list-item>
+                     <mat-divider></mat-divider>
+                    <mat-list-item>
+                        <mat-icon matListItemIcon class="icon-absent">cancel</mat-icon>
+                        <div matListItemTitle>Vắng mặt</div>
+                        <span matListItemMeta class="value-absent">{{ (stats.attendanceToday?.absent || stats.AttendanceToday?.Absent) }}</span>
+                    </mat-list-item>
+                </mat-list>
+            </mat-card>
+            <mat-card class="daily-check-ins-card">
+                <div class="card-header">
+                    <h3>Đã chấm công hôm nay</h3>
+                </div>
+                <div *ngIf="dailyCheckIns && dailyCheckIns.length > 0; else noCheckIns">
+                    <mat-list>
+                        <mat-list-item *ngFor="let checkIn of dailyCheckIns">
+                        <div matListItemTitle class="employee-name">{{ checkIn.employee?.fullName || 'Không xác định' }}</div>
+
+                        <div matListItemLine class="check-in-time">
+                            <mat-icon>timer</mat-icon> {{ checkIn.time | date:'HH:mm' }}
+                        </div>
+
+                        <div matListItemMeta>
+                            <span class="status-chip" [ngClass]="{
+                                'status-ontime': checkIn.status?.toLowerCase().includes('ontime'),
+                                'status-late': checkIn.status?.toLowerCase().includes('late')
+                            }">
+                                {{ checkIn.status?.toLowerCase().includes('late') ? 'Đi muộn' : 'Đúng giờ' }}
+                            </span>
+                        </div>
+                    </mat-list-item>
+                    </mat-list>
+                </div>
+                <ng-template #noCheckIns>
+                    <div class="empty-state">
+                        <mat-icon>info</mat-icon>
+                        <p>Chưa có nhân viên nào chấm công hôm nay.</p>
+                    </div>
+                </ng-template>
+            </mat-card>
+        </div>
+    </div>
+</div>
+
+<ng-template #loadingTpl>
+    <div style="display: flex; justify-content: center; align-items: center; height: 100%;" class="loading-state">
+        <p>Đang tải dữ liệu biểu đồ...</p>
+    </div>
+</ng-template>

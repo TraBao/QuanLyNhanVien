@@ -1,0 +1,88 @@
+<button class="chat-toggle-btn" (click)="toggleChat()" *ngIf="!isOpen">
+    <mat-icon>chat</mat-icon>
+</button>
+<div class="chat-box" [class.open]="isOpen" (click)="$event.stopPropagation()">
+    <div class="chat-tabs">
+        <div class="tab-item" [class.active]="activeTab === 'global'" (click)="switchTab('global')">Chung</div>
+        <div class="tab-item" [class.active]="activeTab === 'dept'" (click)="switchTab('dept')">Phòng</div>
+        <div class="tab-item" [class.active]="activeTab === 'private'" (click)="switchTab('private')">Cá nhân</div>
+        
+        <div class="header-close" (click)="toggleChat()" matTooltip="Đóng">
+            <mat-icon>close</mat-icon>
+        </div>
+    </div>
+
+    <div class="chat-body" #scrollContainer>
+        <div class="list-container" *ngIf="activeTab === 'dept' && isAdmin && !currentViewingDeptId">
+            <div class="list-header">Chọn phòng ban</div>
+            <div class="item-list">
+                <div *ngFor="let d of departments" class="chat-item-card" (click)="selectDeptChannel(d)">
+                    <div class="icon-box"><mat-icon>groups</mat-icon></div>
+                    <span class="item-name">{{ d.name }}</span>
+                    <mat-icon class="chevron">chevron_right</mat-icon>
+                </div>
+            </div>
+            <div *ngIf="departments.length === 0" class="empty-state">Chưa có phòng ban nào.</div>
+        </div>
+        <div class="list-container" *ngIf="activeTab === 'private' && !selectedUserChat">
+            <div class="search-bar-wrap">
+                <mat-icon>search</mat-icon>
+                <input type="text" [(ngModel)]="searchQuery" (input)="filterEmployees()" placeholder="Tìm đồng nghiệp..." autofocus>
+            </div>
+            <div class="item-list">
+                <div *ngFor="let emp of filteredEmployees" class="chat-item-card user-card" (click)="selectUserToChat(emp)">
+                    <div class="avatar">{{ emp.firstName?.charAt(0) || 'U' }}</div>
+                    <div class="info">
+                        <span class="item-name">{{ emp.firstName }} {{ emp.lastName }}</span>
+                        <span class="item-sub">{{ emp.email }}</span>
+                    </div>
+                    <mat-icon class="chevron">chevron_right</mat-icon>
+                </div>
+            </div>
+        </div>
+        <div class="messages-viewport" *ngIf="shouldShowMessages()">
+        <div class="conversation-header" *ngIf="(activeTab === 'private' && selectedUserChat) || (activeTab === 'dept' && currentViewingDeptId)">
+            <button class="back-btn" 
+                    *ngIf="activeTab === 'private' || (activeTab === 'dept' && isAdmin)"
+                    (click)="activeTab === 'dept' ? currentViewingDeptId = null : selectedUserChat = null; messages = []">
+                <mat-icon>arrow_back</mat-icon>
+            </button>
+            <span class="conv-title">
+                {{ activeTab === 'private' ? (selectedUserChat.firstName + ' ' + selectedUserChat.lastName) : myDeptName }}
+            </span>
+        </div>
+            <div *ngFor="let msg of messages" class="msg-row"
+                 [ngClass]="msg.isMe ? 'my-msg-row' : 'other-msg-row'">
+                <span class="sender-name" *ngIf="!msg.isMe">{{ msg.user?.split('@')[0] }}</span>
+                
+                <div class="bubble-wrap">
+                    <div class="bubble">
+                        {{ msg.message || msg.content }}
+                        <div class="reaction-badge" *ngIf="msg.reactions">
+                            {{ msg.reactions }}
+                        </div>
+                        <div class="quick-react" *ngIf="!msg.isMe">
+                            <span (click)="sendReaction(msg.id, '❤️')">❤️</span>
+                            <span (click)="sendReaction(msg.id, '👍')">👍</span>
+                            <span (click)="sendReaction(msg.id, '😆')">😆</span>
+                        </div>
+                    </div>
+                    <span class="timestamp">{{ (msg.time || msg.timestamp) | date:'HH:mm' }}</span>
+                </div>
+            </div>
+
+            <div *ngIf="messages.length === 0" class="chat-empty">
+                <mat-icon class="large-icon">forum</mat-icon>
+                <p>Chưa có tin nhắn nào.</p>
+            </div>
+        </div>
+    </div>
+    <div class="chat-footer" *ngIf="shouldShowMessages()">
+        <div class="input-container">
+            <input type="text" [(ngModel)]="txtMessage" (keydown.enter)="sendMessage()" placeholder="Nhập tin nhắn..." autocomplete="off">
+            <button class="send-btn" (click)="sendMessage()" [disabled]="!txtMessage.trim()">
+                <mat-icon>send</mat-icon>
+            </button>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,178 @@
+html, body {
+    height: 100%;
+    margin: 0;
+    box-sizing: border-box;
+    font-family: Roboto, "Helvetica Neue", sans-serif;
+}
+
+.app-root-container {
+    height: 100vh;
+    background-color: #f5f7fa;
+}
+.app-sidebar {
+    width: 260px;
+    background: #ffffff;
+    border-right: 1px solid rgba(0,0,0,0.08);
+    box-shadow: 2px 0 5px rgba(0,0,0,0.02);
+    .sidebar-header {
+        height: 64px;
+        display: flex;
+        align-items: center;
+        padding: 0 20px;
+        border-bottom: 1px solid rgba(0,0,0,0.08);
+        cursor: pointer;
+        color: #3f51b5;
+
+        .app-icon { 
+            font-size: 32px; 
+            width: 32px; 
+            height: 32px; 
+            margin-right: 12px; 
+        }
+
+        .app-title {
+            font-size: 1.3rem;
+            font-weight: 700;
+            letter-spacing: 0.5px;
+        }
+    }
+
+    mat-nav-list {
+        padding-top: 10px !important;
+
+        a[mat-list-item] {
+            margin: 4px 8px;
+            border-radius: 8px;
+            height: 48px;
+            color: #555;
+
+            mat-icon {
+                color: #757575;
+                margin-right: 12px;
+            }
+
+            &:hover {
+                background-color: rgba(63, 81, 181, 0.08);
+                color: #3f51b5;
+                mat-icon { color: #3f51b5; }
+            }
+            &.active-link {
+                background-color: rgba(63, 81, 181, 0.12);
+                color: #3f51b5;
+                font-weight: 500;
+                
+                mat-icon {
+                    color: #3f51b5;
+                }
+            }
+        }
+    }
+}
+.app-header {
+    height: 64px;
+    background-color: #3f51b5 !important;
+    color: white;
+    box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+    position: sticky;
+    top: 0;
+    z-index: 100;
+
+    .page-title {
+        font-size: 18px;
+        font-weight: 500;
+        margin-left: 8px;
+    }
+}
+
+.container {
+    padding: 24px;
+    max-width: 100%; 
+}
+
+.spacer { flex: 1 1 auto; }
+.notify-btn {
+    position: relative;
+    margin-right: 8px;
+    
+    mat-icon.has-new { animation: swing 2s ease-in-out infinite; }
+
+    .badge-dot {
+        position: absolute;
+        top: 6px; right: 6px;
+        background: #f44336; color: white;
+        font-size: 10px; height: 16px; min-width: 16px;
+        border-radius: 10px;
+        display: flex; align-items: center; justify-content: center;
+        padding: 0 4px; border: 2px solid #3f51b5; 
+        font-weight: bold;
+    }
+}
+::ng-deep .notify-menu-panel {
+    min-width: 340px !important;
+    max-width: 360px !important;
+    border-radius: 12px !important;
+    margin-top: 12px !important;
+    overflow: hidden;
+    .mat-mdc-menu-content { padding: 0 !important; }
+}
+
+.menu-header {
+    padding: 12px 16px;
+    border-bottom: 1px solid #eee;
+    display: flex; justify-content: space-between; align-items: center;
+    background: #fafafa;
+    h3 { margin: 0; font-size: 15px; font-weight: 600; color: #333; }
+}
+
+.notify-list { max-height: 400px; overflow-y: auto; }
+
+.notify-item {
+    padding: 12px 16px !important;
+    display: flex !important; align-items: flex-start !important; gap: 12px;
+    border-bottom: 1px solid #f9f9f9;
+    white-space: normal !important; height: auto !important;
+
+    &.unread { background-color: #f0f7ff; }
+
+    .item-icon {
+        width: 36px; height: 36px; border-radius: 50%;
+        display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+        &.salary { background: #e8f5e9; color: #2e7d32; }
+        &.leave { background: #fff3e0; color: #ef6c00; }
+        &.news { background: #e3f2fd; color: #1976d2; }
+    }
+    .item-content {
+        display: flex; flex-direction: column;
+        .item-title { font-weight: 600; font-size: 14px; color: #333; }
+        .item-desc { font-size: 13px; color: #666; margin: 4px 0; }
+        .item-time { font-size: 11px; color: #999; }
+    }
+}
+
+.empty-notify { padding: 24px; text-align: center; color: #999; }
+
+@keyframes swing {
+    0%, 100% { transform: rotate(0deg); }
+    20% { transform: rotate(15deg); }
+    40% { transform: rotate(-10deg); }
+    60% { transform: rotate(5deg); }
+    80% { transform: rotate(-5deg); }
+}
+
+.user-profile-menu {
+    display: flex; align-items: center; margin-left: 5px;
+    .welcome-text { font-size: 14px; margin-right: 8px; font-weight: 500; opacity: 0.9; }
+}
+
+.chat-wrapper {
+    position: fixed; bottom: 20px; right: 20px; z-index: 99;
+}
+
+.policy-btn {
+    margin-right: 4px; color: rgba(255, 255, 255, 0.9);
+    &:hover { background-color: rgba(255, 255, 255, 0.15); color: white; }
+}
+
+@media (max-width: 960px) {
+    .hidden-mobile { display: none; }
+}
